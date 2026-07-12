@@ -1,5 +1,4 @@
-const Employee = require("../models/Employee");
-
+import { employeeModel } from "../models/Employee";
 export const generateEmployeeId = async () => {
   const lastEmployee = await Employee.findOne()
     .sort({ createdAt: -1 })
