@@ -1,32 +1,9 @@
 import { attendanceModel } from "../models/Attendance";
 import { employeeModel } from "../models/Employee";
+import apiResponse from "../utils/apiResponse";
+import asyncHandler from "../utils/asyncHandler";
+import generateEmployeeId from "../utils/generateEmployeeId";
 
-
-const apiResponse = {
-  success: (res, statusCode, message, data = null) => {
-    const response = { success: true, message };
-    if (data !== null) response.data = data;
-    return res.status(statusCode).json(response);
-  },
-  error: (res, statusCode, message, errors = null) => {
-    const response = { success: false, message };
-    if (errors !== null) response.errors = errors;
-    return res.status(statusCode).json(response);
-  },
-};
-
-const asyncHandler = (fn) => (req, res, next) => {
-  Promise.resolve(fn(req, res, next)).catch(next);
-};
-
-
-const generateEmployeeId = async () => {
-  const lastEmployee = await Employee.findOne().sort({ createdAt: -1 }).select('employeeId');
-  if (!lastEmployee || !lastEmployee.employeeId) return 'EMP-0001';
-  const lastNumber = parseInt(lastEmployee.employeeId.split('-')[1], 10);
-  const newNumber = String(lastNumber + 1).padStart(4, '0');
-  return `EMP-${newNumber}`;
-};
 
 const getTodayStart=()=>{
     const d=new Date();
@@ -170,4 +147,4 @@ const getAttendanceReport = asyncHandler(async (req, res) => {
   apiResponse.success(res, 200, 'Attendance report generated.', report);
 });
 
-export = { checkIn, checkOut, getAttendance, getAttendanceReport };
+export const attendanceFn = { checkIn, checkOut, getAttendance, getAttendanceReport };
