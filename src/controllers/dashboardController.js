@@ -1,0 +1,138 @@
+import { employeeModel } from "../models/Employee";
+import { attendanceModel } from "../models/Attendance";
+import { leaveModel } from "../models/Leave";
+import { payrollModel } from "../models/Payroll";
+import { jobModel } from "../models/Job";
+import { asyncHandler } from "../utils/asyncHandler";
+import { apiResponse } from "../utils/apiResponse";
+
+// @desc    Get dashboard stats
+// @route   GET /api/dashboard/stats
+// @access  Private (hr, superadmin, manager)
+const getDashboardStats = asyncHandler(async (req, res) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const [
+    totalEmployees,
+    presentToday,
+    pendingLeaves,
+    openJobs,
+    payrollThisMonth,
+  ] = await Promise.all([
+    Employee.countDocuments({ status: "active" }),
+    Attendance.countDocuments({
+      date: today,
+      status: { $in: ["present", "late"] },
+    }),
+    Leave.countDocuments({ status: "pending" }),
+    Job.countDocuments({ status: "open" }),
+    Payroll.aggregate([
+      {
+        $match: {
+          month: today.getMonth() + 1,
+          year: today.getFullYear(),
+          status: "paid",
+        },
+      },
+      { $group: { _id: null, total: { $sum: "$netSalary" } } },
+    ]),
+  ]);
+
+  const absentToday = totalEmployees - presentToday;
+  const payrollTotal = payrollThisMonth[0]?.total || 0;
+
+  apiResponse.success(res, 200, "Dashboard stats fetched.", {
+    totalEmployees,
+    presentToday,
+    absentToday,
+    pendingLeaves,
+    openJobs,
+    payrollThisMonth: payrollTotal,
+  });
+});
+
+// @desc    Get employee growth data (last 6 months)
+// @route   GET /api/dashboard/employee-growth
+// @access  Private (hr, superadmin)
+const getEmployeeGrowth = asyncHandler(async (req, res) => {
+  const sixMonthsAgo = new Date();
+  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
+  sixMonthsAgo.setDate(1);
+  sixMonthsAgo.setHours(0, 0, 0, 0);
+
+  const data = await Employee.aggregate([
+    { $match: { createdAt: { $gte: sixMonthsAgo } } },
+    {
+      $group: {
+        _id: { year: { $year: "$createdAt" }, month: { $month: "$createdAt" } },
+        count: { $sum: 1 },
+      },
+    },
+    { $sort: { "_id.year": 1, "_id.month": 1 } },
+  ]);
+
+  apiResponse.success(res, 200, "Employee growth data fetched.", data);
+});
+
+// @desc    Get department distribution
+// @route   GET /api/dashboard/department-distribution
+// @access  Private (hr, superadmin)
+const getDepartmentDistribution = asyncHandler(async (req, res) => {
+  const data = await Employee.aggregate([
+    { $match: { status: "active" } },
+    { $group: { _id: "$department", count: { $sum: 1 } } },
+    {
+      $lookup: {
+        from: "departments",
+        localField: "_id",
+        foreignField: "_id",
+        as: "dept",
+      },
+    },
+    { $unwind: "$dept" },
+    { $project: { name: "$dept.name", count: 1, _id: 0 } },
+  ]);
+
+  apiResponse.success(res, 200, "Department distribution fetched.", data);
+});
+
+// @desc    Get attendance trend (last 7 days)
+// @route   GET /api/dashboard/attendance-trend
+// @access  Private (hr, superadmin, manager)
+const getAttendanceTrend = asyncHandler(async (req, res) => {
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+  sevenDaysAgo.setHours(0, 0, 0, 0);
+
+  const data = await Attendance.aggregate([
+    { $match: { date: { $gte: sevenDaysAgo } } },
+    {
+      $group: {
+        _id: { date: "$date", status: "$status" },
+        count: { $sum: 1 },
+      },
+    },
+    { $sort: { "_id.date": 1 } },
+  ]);
+
+  apiResponse.success(res, 200, "Attendance trend fetched.", data);
+});
+
+// @desc    Get leave statistics
+// @route   GET /api/dashboard/leave-stats
+// @access  Private
+const getLeaveStats = asyncHandler(async (req, res) => {
+  const data = await Leave.aggregate([
+    { $group: { _id: "$status", count: { $sum: 1 } } },
+  ]);
+  apiResponse.success(res, 200, "Leave stats fetched.", data);
+});
+
+export const dashBoardControllerFns = {
+  getDashboardStats,
+  getEmployeeGrowth,
+  getDepartmentDistribution,
+  getAttendanceTrend,
+  getLeaveStats,
+};
