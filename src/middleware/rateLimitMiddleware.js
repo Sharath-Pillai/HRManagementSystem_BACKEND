@@ -38,4 +38,4 @@ const uploadLimiter = rateLimit({
   },
 });
 
-export const ratelimiterFn = { apiLimiter, authLimiter, uploadLimiter };
+export { apiLimiter, authLimiter, uploadLimiter };

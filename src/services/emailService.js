@@ -81,4 +81,4 @@ const sendLeaveNotificationEmail = async (toEmail, toName, action, leaveDetails)
   });
 };
 
-export const emailServices = { sendEmail, sendVerificationEmail, sendPasswordResetEmail, sendLeaveNotificationEmail };
+export { sendEmail, sendVerificationEmail, sendPasswordResetEmail, sendLeaveNotificationEmail };

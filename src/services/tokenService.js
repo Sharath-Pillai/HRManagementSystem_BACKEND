@@ -50,7 +50,7 @@ const sendTokenResponse = (user, statusCode, res) => {
     });
 };
 
-export const tokenServices = {
+export {
   generateAccessToken,
   generateRefreshToken,
   verifyRefreshToken,

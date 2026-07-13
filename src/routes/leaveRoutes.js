@@ -8,7 +8,6 @@ const{applyLeave,getLeaves,approveLeave,rejectLeave}=leaveControllerFns;
 
 const router=express.Router();
 router.use(protect);
-router.get();
 router.post('/apply', applyLeave);
 router.get('/', getLeaves);
 router.put('/approve/:id', authorize('superadmin', 'hr', 'manager'), approveLeave);
