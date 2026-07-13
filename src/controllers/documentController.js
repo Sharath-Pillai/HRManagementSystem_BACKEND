@@ -1,8 +1,8 @@
-import { documentModel } from "../models/Document";
-import { asyncHandler } from "../utils/asyncHandler";
-import { apiResponse } from "../utils/apiResponse";
-import { cloudinary } from "../config/cloudinary";
-import { uploadToCloudinary } from "../middleware/uploadMiddleware";
+import { documentModel } from "../models/Document.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { apiResponse } from "../utils/apiResponse.js";
+import { cloudinary } from "../config/cloudinary.js";
+import { uploadToCloudinary } from "../middleware/uploadMiddleware.js";
 
 const getDocuments = asyncHandler(async (req, res) => {
   const { employeeId, category } = req.query;

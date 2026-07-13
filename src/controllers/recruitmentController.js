@@ -1,8 +1,8 @@
-import { jobModel } from '../models/Job';
-import { candidateModel } from '../models/Candidate';
-import { asyncHandler } from '../utils/asyncHandler';
-import { apiResponse } from '../utils/apiResponse';
-import { uploadToCloudinary } from '../middleware/uploadMiddleware';
+import { jobModel } from '../models/Job.js';
+import { candidateModel } from '../models/Candidate.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { apiResponse } from '../utils/apiResponse.js';
+import { uploadToCloudinary } from '../middleware/uploadMiddleware.js';
 
 // ─── JOB CONTROLLERS ────────────────────────────────────────────────────────
 

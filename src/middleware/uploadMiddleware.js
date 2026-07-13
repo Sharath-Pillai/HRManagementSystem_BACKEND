@@ -1,5 +1,5 @@
 import multer from "multer";
-import { cloudinary } from "../config/cloudinary";
+import { cloudinary } from "../config/cloudinary.js";
 import readable from "stream";
 
 // Use memory storage so we can pipe to Cloudinary

@@ -1,10 +1,10 @@
-import { payrollModel } from "../models/Payroll";
-import { employeeModel } from "../models/Employee";
-import { notificationModel } from "../models/Notification";
-import { asyncHandler } from "../utils/asyncHandler";
-import { apiResponse } from "../utils/apiResponse";
-import { computePayroll, calculateTax } from "../services/payrollService";
-import { emitNewNotification } from "../services/socketService";
+import { payrollModel } from "../models/Payroll.js";
+import { employeeModel } from "../models/Employee.js";
+import { notificationModel } from "../models/Notification.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { apiResponse } from "../utils/apiResponse.js";
+import { computePayroll, calculateTax } from "../services/payrollService.js";
+import { emitNewNotification } from "../services/socketService.js";
 
 // @desc    Generate payroll for an employee
 // @route   POST /api/payroll/generate

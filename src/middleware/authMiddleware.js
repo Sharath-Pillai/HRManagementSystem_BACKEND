@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
-import { asyncHandler } from "../utils/asyncHandler";
-import { apiResponse } from "../utils/apiResponse";
-import { UserModel } from "../models/User";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { apiResponse } from "../utils/apiResponse.js";
+import { UserModel } from "../models/User.js";
 
 export const protect = asyncHandler(async (req, res, next) => {
   let token;

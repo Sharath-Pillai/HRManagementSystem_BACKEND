@@ -1,7 +1,7 @@
 import express from 'express';
-import { protect } from '../middleware/authMiddleware';
-import { authorize } from '../middleware/roleMiddleware';
-import { leaveControllerFns } from '../controllers/leaveController';
+import { protect } from '../middleware/authMiddleware.js';
+import { authorize } from '../middleware/roleMiddleware.js';
+import { leaveControllerFns } from '../controllers/leaveController.js';
 
 const{applyLeave,getLeaves,approveLeave,rejectLeave}=leaveControllerFns;
 

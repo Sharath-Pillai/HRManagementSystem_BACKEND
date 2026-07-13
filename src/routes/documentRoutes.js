@@ -1,8 +1,8 @@
 import express from "express";
-import { protect } from "../middleware/authMiddleware";
-import { authorize } from "../middleware/roleMiddleware";
-import { documentControllerFns } from "../controllers/documentController";
-import { upload } from "../middleware/uploadMiddleware";
+import { protect } from "../middleware/authMiddleware.js";
+import { authorize } from "../middleware/roleMiddleware.js";
+import { documentControllerFns } from "../controllers/documentController.js";
+import { upload } from "../middleware/uploadMiddleware.js";
 
 const { getDocuments, uploadDocument, deleteDocument } = documentControllerFns;
 const router = express.Router();

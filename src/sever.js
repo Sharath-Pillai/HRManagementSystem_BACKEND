@@ -7,24 +7,24 @@ import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import hpp from "hpp";
-import { connectDB } from "./config/db";
-import { initSocket } from "./services/socketService";
-import { errorHandler } from "./middleware/errorMiddleware";
-import { apiLimiter, authLimiter } from "./middleware/rateLimitMiddleware";
+import { connectDB } from "./config/db.js";
+import { initSocket } from "./services/socketService.js";
+import { errorHandler } from "./middleware/errorMiddleware.js";
+import { apiLimiter, authLimiter } from "./middleware/rateLimitMiddleware.js";
 
 //import routes
-import authRoutes from "./routes/authRoutes";
-import employeeRoutes from "./routes/employeeRoutes";
-import attendanceRoutes from "./routes/attendanceRoutes";
-import dashboardRoutes from "./routes/dashboardRoutes";
-import departmentRoutes from "./routes/departmentRoutes";
-import designationRoutes from "./routes/designationRoutes";
-import documentRoutes from "./routes/documentRoutes";
-import leaveRoutes from "./routes/leaveRoutes";
-import notificationRoutes from "./routes/notificationRoutes";
-import payrollRoutes from "./routes/payrollRoutes";
-import performanceRoutes from "./routes/performanceRoutes";
-import recruitmentRoutes from "./routes/recruitmentRoutes";
+import authRoutes from "./routes/authRoutes.js";
+import employeeRoutes from "./routes/employeeRoutes.js";
+import attendanceRoutes from "./routes/attendanceRoutes.js";
+import dashboardRoutes from "./routes/dashboardRoutes.js";
+import departmentRoutes from "./routes/departmentRoutes.js";
+import designationRoutes from "./routes/designationRoutes.js";
+import documentRoutes from "./routes/documentRoutes.js";
+import leaveRoutes from "./routes/leaveRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
+import payrollRoutes from "./routes/payrollRoutes.js";
+import performanceRoutes from "./routes/performanceRoutes.js";
+import recruitmentRoutes from "./routes/recruitmentRoutes.js";
 
 dotenv.config();
 

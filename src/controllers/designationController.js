@@ -1,6 +1,6 @@
-import { designationModel } from "../models/Designation";
-import { asyncHandler } from "../utils/asyncHandler";
-import { apiResponse } from "../utils/apiResponse";
+import { designationModel } from "../models/Designation.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { apiResponse } from "../utils/apiResponse.js";
 
 const getDesignations = asyncHandler(async (req, res) => {
   const filter = { isActive: true };

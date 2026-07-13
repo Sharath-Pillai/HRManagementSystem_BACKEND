@@ -1,10 +1,10 @@
-import { leaveModel } from "../models/Leave";
-import { employeeModel } from "../models/Employee";
-import { notificationModel } from "../models/Notification";
-import { asyncHandler } from "../utils/asyncHandler";
-import { apiResponse } from "../utils/apiResponse";
-import sendLeaveNotificationEmail from "../services/emailService";
-import { emitNewNotification } from "../services/socketService";
+import { leaveModel } from "../models/Leave.js";
+import { employeeModel } from "../models/Employee.js";
+import { notificationModel } from "../models/Notification.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { apiResponse } from "../utils/apiResponse.js";
+import sendLeaveNotificationEmail from "../services/emailService.js";
+import { emitNewNotification } from "../services/socketService.js";
 
 // @desc    Apply for leave
 // @route   POST /api/leaves/apply

@@ -1,8 +1,8 @@
 import express from "express";
-import { protect } from "../middleware/authMiddleware";
-import { authControllerFns } from "../controllers/authController";
-import { protect } from "../middleware/authMiddleware";
-import { authorize } from "../middleware/roleMiddleware";
+import { protect } from "../middleware/authMiddleware.js";
+import { authControllerFns } from "../controllers/authController.js";
+import { protect } from "../middleware/authMiddleware.js";
+import { authorize } from "../middleware/roleMiddleware.js";
 
 const {
   register,

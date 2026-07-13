@@ -1,8 +1,8 @@
-import { attendanceModel } from "../models/Attendance";
-import { employeeModel } from "../models/Employee";
-import apiResponse from "../utils/apiResponse";
-import asyncHandler from "../utils/asyncHandler";
-import generateEmployeeId from "../utils/generateEmployeeId";
+import { attendanceModel } from "../models/Attendance.js";
+import { employeeModel } from "../models/Employee.js";
+import apiResponse from "../utils/apiResponse.js";
+import asyncHandler from "../utils/asyncHandler.js";
+import generateEmployeeId from "../utils/generateEmployeeId.js";
 
 const getTodayStart = () => {
   const d = new Date();

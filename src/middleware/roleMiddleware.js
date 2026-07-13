@@ -1,4 +1,4 @@
-import { apiResponse } from '../utils/apiResponse';
+import { apiResponse } from '../utils/apiResponse.js';
 /**
  * Authorize specific roles
  * Usage: authorize('superadmin', 'hr')

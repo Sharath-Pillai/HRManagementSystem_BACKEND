@@ -1,10 +1,10 @@
-import { employeeModel } from "../models/Employee";
-import { attendanceModel } from "../models/Attendance";
-import { leaveModel } from "../models/Leave";
-import { payrollModel } from "../models/Payroll";
-import { jobModel } from "../models/Job";
-import { asyncHandler } from "../utils/asyncHandler";
-import { apiResponse } from "../utils/apiResponse";
+import { employeeModel } from "../models/Employee.js";
+import { attendanceModel } from "../models/Attendance.js";
+import { leaveModel } from "../models/Leave.js";
+import { payrollModel } from "../models/Payroll.js";
+import { jobModel } from "../models/Job.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { apiResponse } from "../utils/apiResponse.js";
 
 // @desc    Get dashboard stats
 // @route   GET /api/dashboard/stats

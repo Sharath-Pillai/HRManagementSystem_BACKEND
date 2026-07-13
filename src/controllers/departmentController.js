@@ -1,6 +1,6 @@
-import { departmentModel } from "../models/Department";
-import { asyncHandler } from "../utils/asyncHandler";
-import { apiResponse } from "../utils/apiResponse";
+import { departmentModel } from "../models/Department.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { apiResponse } from "../utils/apiResponse.js";
 
 const getDepartments = asyncHandler(async (req, res) => {
   const departments = await Department.find({ isActive: true })

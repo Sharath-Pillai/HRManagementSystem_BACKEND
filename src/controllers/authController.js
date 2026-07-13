@@ -1,16 +1,16 @@
 import crypto from "crypto";
-import { UserModel } from "../models/User";
-import { asyncHandler } from "../utils/asyncHandler";
-import { apiResponse } from "../utils/apiResponse";
+import { UserModel } from "../models/User.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { apiResponse } from "../utils/apiResponse.js";
 import {
   sendVerificationEmail,
   sendPasswordResetEmail,
-} from "../services/emailService";
+} from "../services/emailService.js";
 import {
   sendTokenResponse,
   generateAccessToken,
   verifyRefreshToken,
-} from "../services/tokenService";
+} from "../services/tokenService.js";
 
 // @desc    Register a new user
 // @route   POST /api/auth/register

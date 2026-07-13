@@ -1,7 +1,7 @@
 import express from "express";
-import { dashBoardControllerFns } from "../controllers/dashboardController";
-import { protect } from "../middleware/authMiddleware";
-import { authorize } from "../middleware/roleMiddleware";
+import { dashBoardControllerFns } from "../controllers/dashboardController.js";
+import { protect } from "../middleware/authMiddleware.js";
+import { authorize } from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 const {

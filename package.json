@@ -5,11 +5,11 @@
   "license": "ISC",
   "author": "",
   "type": "module",
-  "main": "src/server.js",
+  "main": "./src/sever.js",
   "scripts": {
-    "server": "nodemon src/server.js",
-    "dev": "node src/server.js",
-    "seed": "node src/utils/seed.js",
+    "server": "nodemon ./src/sever.js",
+    "dev": "node ./src/sever.js",
+    "seed": "node ./src/utils/seed.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {

@@ -1,10 +1,10 @@
 import dotenv from "dotenv";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-import { UserModel } from "../models/User";
-import { departmentModel } from "../models/Department";
-import { designationModel } from "../models/Designation";
-import { employeeModel } from "../models/Employee";
+import { UserModel } from "../models/User.js";
+import { departmentModel } from "../models/Department.js";
+import { designationModel } from "../models/Designation.js";
+import { employeeModel } from "../models/Employee.js";
 
 dotenv.config();
 

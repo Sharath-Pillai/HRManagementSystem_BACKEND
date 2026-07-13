@@ -1,7 +1,7 @@
 import express from "express";
-import { departmentControllerFns } from "../controllers/departmentController";
-import { protect } from "../middleware/authMiddleware";
-import { authorize } from "../middleware/roleMiddleware";
+import { departmentControllerFns } from "../controllers/departmentController.js";
+import { protect } from "../middleware/authMiddleware.js";
+import { authorize } from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 const { getDepartments, createDepartment, updateDepartment, deleteDepartment } =

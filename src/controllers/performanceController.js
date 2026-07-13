@@ -1,6 +1,6 @@
-import { performanceModel } from "../models/Performance";
-import { asyncHandler } from "../utils/asyncHandler";
-import { apiResponse } from "../utils/apiResponse";
+import { performanceModel } from "../models/Performance.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { apiResponse } from "../utils/apiResponse.js";
 
 const getPerformances = asyncHandler(async (req, res) => {
   const { employeeId, reviewPeriod } = req.query;

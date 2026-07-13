@@ -1,10 +1,10 @@
 import express from "express";
 const router = express.Router();
-import { attendanceControllerFns } from "../controllers/attendanceController";
+import { attendanceControllerFns } from "../controllers/attendanceController.js";
 const { checkIn, checkOut, getAttendance, getAttendanceReport } =
   attendanceControllerFns;
-import { protect } from "../middleware/authMiddleware";
-import { authorize } from "../middleware/roleMiddleware";
+import { protect } from "../middleware/authMiddleware.js";
+import { authorize } from "../middleware/roleMiddleware.js";
 
 router.use(protect);
 router.post("/checkin", checkIn);

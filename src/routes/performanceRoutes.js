@@ -1,7 +1,7 @@
 import express from "express";
-import { performanceControllerFns } from "../controllers/performanceController";
-import { protect } from "../middleware/authMiddleware";
-import { authorize } from "../middleware/roleMiddleware";
+import { performanceControllerFns } from "../controllers/performanceController.js";
+import { protect } from "../middleware/authMiddleware.js";
+import { authorize } from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 const {

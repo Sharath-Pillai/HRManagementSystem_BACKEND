@@ -1,9 +1,9 @@
-import { employeeModel } from "../models/Employee";
-import { UserModel } from "../models/User";
-import { asyncHandler } from "../utils/asyncHandler";
-import { apiResponse } from "../utils/apiResponse";
-import { generateEmployeeId } from "../utils/generateEmployeeId";
-import { uploadToCloudinary } from "../middleware/uploadMiddleware";
+import { employeeModel } from "../models/Employee.js";
+import { UserModel } from "../models/User.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { apiResponse } from "../utils/apiResponse.js";
+import { generateEmployeeId } from "../utils/generateEmployeeId.js";
+import { uploadToCloudinary } from "../middleware/uploadMiddleware.js";
 
 // @desc    Get all employees (with search, filter, pagination)
 // @route   GET /api/employees
