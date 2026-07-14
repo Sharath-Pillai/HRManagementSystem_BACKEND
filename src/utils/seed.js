@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 import mongoose from "mongoose";
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 import { UserModel } from "../models/User.js";
 import { departmentModel } from "../models/Department.js";
 import { designationModel } from "../models/Designation.js";
@@ -9,9 +9,7 @@ import { employeeModel } from "../models/Employee.js";
 dotenv.config();
 
 const connectDB = async () => {
-  await mongoose.connect(
-    process.env.MONGODB_URI || "mongodb://localhost:27017/hrms_pro",
-  );
+  await mongoose.connect(process.env.MONGODB_URI);
   console.log("MongoDB connected for seeding");
 };
 
@@ -21,15 +19,15 @@ const seedData = async () => {
 
     // Clear existing data
     await Promise.all([
-      User.deleteMany({}),
-      Department.deleteMany({}),
-      Designation.deleteMany({}),
-      Employee.deleteMany({}),
+      UserModel.deleteMany({}),
+      departmentModel.deleteMany({}),
+      designationModel.deleteMany({}),
+      employeeModel.deleteMany({}),
     ]);
     console.log("Cleared existing data");
 
     // ─── Create Departments ──────────────────────────────────────────────────
-    const departments = await Department.insertMany([
+    const departments = await departmentModel.insertMany([
       {
         name: "Engineering",
         description: "Software development and architecture",
@@ -47,7 +45,7 @@ const seedData = async () => {
     const [engDept, hrDept, finDept, mktDept, opsDept] = departments;
 
     // ─── Create Designations ─────────────────────────────────────────────────
-    const designations = await Designation.insertMany([
+    const designations = await designationModel.insertMany([
       { title: "Software Engineer", department: engDept._id },
       { title: "Senior Developer", department: engDept._id },
       { title: "Team Lead", department: engDept._id },
@@ -73,7 +71,7 @@ const seedData = async () => {
     ] = designations;
 
     // ─── Create Super Admin ──────────────────────────────────────────────────
-    const superAdmin = await User.create({
+    const superAdmin = await UserModel.create({
       name: "Super Admin",
       email: "admin@hrms.com",
       password: "Admin@1234",
@@ -84,7 +82,7 @@ const seedData = async () => {
     console.log("Created Super Admin: admin@hrms.com / Admin@1234");
 
     // ─── Create HR Manager User ──────────────────────────────────────────────
-    const hrUser = await User.create({
+    const hrUser = await UserModel.create({
       name: "Priya Sharma",
       email: "hr@hrms.com",
       password: "Hr@12345",
@@ -96,7 +94,7 @@ const seedData = async () => {
     });
 
     // ─── Create Manager User ─────────────────────────────────────────────────
-    const managerUser = await User.create({
+    const managerUser = await UserModel.create({
       name: "Rahul Verma",
       email: "manager@hrms.com",
       password: "Manager@1234",
@@ -108,7 +106,7 @@ const seedData = async () => {
     });
 
     // ─── Create Employee Users ───────────────────────────────────────────────
-    const emp1User = await User.create({
+    const emp1User = await UserModel.create({
       name: "Amit Kumar",
       email: "amit@hrms.com",
       password: "Emp@12345",
@@ -119,7 +117,7 @@ const seedData = async () => {
       status: "active",
     });
 
-    const emp2User = await User.create({
+    const emp2User = await UserModel.create({
       name: "Sneha Patel",
       email: "sneha@hrms.com",
       password: "Emp@12345",
@@ -130,7 +128,7 @@ const seedData = async () => {
       status: "active",
     });
 
-    const emp3User = await User.create({
+    const emp3User = await UserModel.create({
       name: "Ananya Singh",
       email: "ananya@hrms.com",
       password: "Emp@12345",
@@ -144,7 +142,7 @@ const seedData = async () => {
     console.log(" Created 5 users (admin, hr, manager, 3 employees)");
 
     // ─── Create Employee Records ─────────────────────────────────────────────
-    const hrEmployee = await Employee.create({
+    const hrEmployee = await employeeModel.create({
       user: hrUser._id,
       employeeId: "EMP-0001",
       firstName: "Priya",
@@ -161,7 +159,7 @@ const seedData = async () => {
       status: "active",
     });
 
-    const managerEmployee = await Employee.create({
+    const managerEmployee = await employeeModel.create({
       user: managerUser._id,
       employeeId: "EMP-0002",
       firstName: "Rahul",
@@ -178,7 +176,7 @@ const seedData = async () => {
       status: "active",
     });
 
-    const emp1 = await Employee.create({
+    const emp1 = await employeeModel.create({
       user: emp1User._id,
       employeeId: "EMP-0003",
       firstName: "Amit",
@@ -196,7 +194,7 @@ const seedData = async () => {
       status: "active",
     });
 
-    const emp2 = await Employee.create({
+    const emp2 = await employeeModel.create({
       user: emp2User._id,
       employeeId: "EMP-0004",
       firstName: "Sneha",
@@ -214,7 +212,7 @@ const seedData = async () => {
       status: "active",
     });
 
-    const emp3 = await Employee.create({
+    const emp3 = await employeeModel.create({
       user: emp3User._id,
       employeeId: "EMP-0005",
       firstName: "Ananya",
@@ -234,8 +232,10 @@ const seedData = async () => {
     console.log("Created 5 employee records");
 
     // ─── Update department heads ─────────────────────────────────────────────
-    await Department.findByIdAndUpdate(hrDept._id, { head: hrUser._id });
-    await Department.findByIdAndUpdate(engDept._id, { head: managerUser._id });
+    await departmentModel.findByIdAndUpdate(hrDept._id, { head: hrUser._id });
+    await departmentModel.findByIdAndUpdate(engDept._id, {
+      head: managerUser._id,
+    });
 
     console.log("\nSeed completed successfully!\n");
     console.log("─────────────────────────────────────────");
