@@ -9,7 +9,7 @@ const getDocuments = asyncHandler(async (req, res) => {
   const query = {};
   if (employeeId) query.employee = employeeId;
   if (category) query.category = category;
-  const docs = await Document.find(query)
+  const docs = await documentModel.find(query)
     .populate("employee", "firstName lastName employeeId")
     .populate("uploadedBy", "name")
     .sort({ createdAt: -1 });
@@ -26,7 +26,7 @@ const uploadDocument = asyncHandler(async (req, res) => {
     "raw",
   );
 
-  const doc = await Document.create({
+  const doc = await documentModel.create({
     employee: employeeId,
     fileName: req.file.originalname,
     fileUrl: result.secure_url,
@@ -40,7 +40,7 @@ const uploadDocument = asyncHandler(async (req, res) => {
 });
 
 const deleteDocument = asyncHandler(async (req, res) => {
-  const doc = await Document.findById(req.params.id);
+  const doc = await documentModel.findById(req.params.id);
   if (!doc) return apiResponse.error(res, 404, "Document not found.");
 
   if (doc.publicId) {

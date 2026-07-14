@@ -1,4 +1,4 @@
-import dotenv from "dotenv";
+import "dotenv/config";
 import http from "http";
 import express from "express";
 import { Server } from "socket.io";
@@ -25,8 +25,6 @@ import notificationRoutes from "./routes/notificationRoutes.js";
 import payrollRoutes from "./routes/payrollRoutes.js";
 import performanceRoutes from "./routes/performanceRoutes.js";
 import recruitmentRoutes from "./routes/recruitmentRoutes.js";
-
-dotenv.config();
 
 // Connect Database
 connectDB();

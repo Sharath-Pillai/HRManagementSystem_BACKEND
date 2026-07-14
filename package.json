@@ -7,8 +7,8 @@
   "type": "module",
   "main": "./src/sever.js",
   "scripts": {
-    "server": "nodemon ./src/sever.js",
-    "dev": "node ./src/sever.js",
+    "start": "node ./src/sever.js",
+    "dev": "nodemon ./src/sever.js",
     "seed": "node ./src/utils/seed.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

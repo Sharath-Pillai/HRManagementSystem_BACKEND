@@ -30,13 +30,12 @@ const payrollSchema = new mongoose.Schema(
 payrollSchema.index({ employee: 1, month: 1, year: 1 }, { unique: true });
 
 // Auto-calculate net salary
-payrollSchema.pre("save", function (next) {
+payrollSchema.pre("save", function () {
   this.totalDeductions =
     (this.deductions.tax || 0) +
     (this.deductions.insurance || 0) +
     (this.deductions.other || 0);
   this.netSalary = this.basicSalary + (this.bonus || 0) - this.totalDeductions;
-  next();
 });
 
 export const payrollModel = mongoose.model("Payroll", payrollSchema);

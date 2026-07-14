@@ -7,7 +7,7 @@ const getPerformances = asyncHandler(async (req, res) => {
   const query = {};
   if (employeeId) query.employee = employeeId;
   if (reviewPeriod) query.reviewPeriod = reviewPeriod;
-  const performances = await Performance.find(query)
+  const performances = await performanceModel.find(query)
     .populate("employee", "firstName lastName employeeId")
     .populate("reviewer", "name")
     .sort({ createdAt: -1 });
@@ -15,7 +15,7 @@ const getPerformances = asyncHandler(async (req, res) => {
 });
 
 const createPerformance = asyncHandler(async (req, res) => {
-  const perf = await Performance.create({
+  const perf = await performanceModel.create({
     ...req.body,
     reviewer: req.user._id,
   });
@@ -23,7 +23,7 @@ const createPerformance = asyncHandler(async (req, res) => {
 });
 
 const updatePerformance = asyncHandler(async (req, res) => {
-  const perf = await Performance.findByIdAndUpdate(req.params.id, req.body, {
+  const perf = await performanceModel.findByIdAndUpdate(req.params.id, req.body, {
     new: true,
     runValidators: true,
   });
@@ -33,7 +33,7 @@ const updatePerformance = asyncHandler(async (req, res) => {
 });
 
 const deletePerformance = asyncHandler(async (req, res) => {
-  await Performance.findByIdAndDelete(req.params.id);
+  await performanceModel.findByIdAndDelete(req.params.id);
   apiResponse.success(res, 200, "Performance review deleted.");
 });
 

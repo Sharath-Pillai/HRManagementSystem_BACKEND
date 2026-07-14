@@ -20,14 +20,14 @@ const getDashboardStats = asyncHandler(async (req, res) => {
     openJobs,
     payrollThisMonth,
   ] = await Promise.all([
-    Employee.countDocuments({ status: "active" }),
-    Attendance.countDocuments({
+    employeeModel.countDocuments({ status: "active" }),
+    attendanceModel.countDocuments({
       date: today,
       status: { $in: ["present", "late"] },
     }),
-    Leave.countDocuments({ status: "pending" }),
-    Job.countDocuments({ status: "open" }),
-    Payroll.aggregate([
+    leaveModel.countDocuments({ status: "pending" }),
+    jobModel.countDocuments({ status: "open" }),
+    payrollModel.aggregate([
       {
         $match: {
           month: today.getMonth() + 1,
@@ -61,7 +61,7 @@ const getEmployeeGrowth = asyncHandler(async (req, res) => {
   sixMonthsAgo.setDate(1);
   sixMonthsAgo.setHours(0, 0, 0, 0);
 
-  const data = await Employee.aggregate([
+  const data = await employeeModel.aggregate([
     { $match: { createdAt: { $gte: sixMonthsAgo } } },
     {
       $group: {
@@ -79,7 +79,7 @@ const getEmployeeGrowth = asyncHandler(async (req, res) => {
 // @route   GET /api/dashboard/department-distribution
 // @access  Private (hr, superadmin)
 const getDepartmentDistribution = asyncHandler(async (req, res) => {
-  const data = await Employee.aggregate([
+  const data = await employeeModel.aggregate([
     { $match: { status: "active" } },
     { $group: { _id: "$department", count: { $sum: 1 } } },
     {
@@ -105,7 +105,7 @@ const getAttendanceTrend = asyncHandler(async (req, res) => {
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
   sevenDaysAgo.setHours(0, 0, 0, 0);
 
-  const data = await Attendance.aggregate([
+  const data = await attendanceModel.aggregate([
     { $match: { date: { $gte: sevenDaysAgo } } },
     {
       $group: {
@@ -123,7 +123,7 @@ const getAttendanceTrend = asyncHandler(async (req, res) => {
 // @route   GET /api/dashboard/leave-stats
 // @access  Private
 const getLeaveStats = asyncHandler(async (req, res) => {
-  const data = await Leave.aggregate([
+  const data = await leaveModel.aggregate([
     { $group: { _id: "$status", count: { $sum: 1 } } },
   ]);
   apiResponse.success(res, 200, "Leave stats fetched.", data);

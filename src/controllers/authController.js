@@ -18,13 +18,13 @@ import {
 const register = asyncHandler(async (req, res) => {
   const { name, email, password, role } = req.body;
 
-  const existingUser = await User.findOne({ email });
+  const existingUser = await UserModel.findOne({ email });
   if (existingUser) {
     return apiResponse.error(res, 409, "Email already in use.");
   }
 
   const verificationToken = crypto.randomBytes(32).toString("hex");
-  const user = await User.create({
+  const user = await UserModel.create({
     name,
     email,
     password,
@@ -52,7 +52,7 @@ const login = asyncHandler(async (req, res) => {
     return apiResponse.error(res, 400, "Email and password are required.");
   }
 
-  const user = await User.findOne({ email }).select("+password");
+  const user = await UserModel.findOne({ email }).select("+password");
   if (!user || !(await user.comparePassword(password))) {
     return apiResponse.error(res, 401, "Invalid email or password.");
   }
@@ -94,7 +94,7 @@ const refreshToken = asyncHandler(async (req, res) => {
   if (!token) return apiResponse.error(res, 401, "No refresh token.");
 
   const decoded = verifyRefreshToken(token);
-  const user = await User.findById(decoded.id);
+  const user = await UserModel.findById(decoded.id);
   if (!user) return apiResponse.error(res, 401, "User not found.");
 
   const accessToken = generateAccessToken(user._id);
@@ -113,7 +113,7 @@ const refreshToken = asyncHandler(async (req, res) => {
 // @access  Public
 const verifyEmail = asyncHandler(async (req, res) => {
   const { token } = req.query;
-  const user = await User.findOne({
+  const user = await UserModel.findOne({
     emailVerificationToken: token,
     emailVerificationExpire: { $gt: Date.now() },
   });
@@ -138,7 +138,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
 // @access  Public
 const forgotPassword = asyncHandler(async (req, res) => {
   const { email } = req.body;
-  const user = await User.findOne({ email });
+  const user = await UserModel.findOne({ email });
   if (!user) return apiResponse.error(res, 404, "No user with that email.");
 
   const resetToken = crypto.randomBytes(32).toString("hex");
@@ -162,7 +162,7 @@ const forgotPassword = asyncHandler(async (req, res) => {
 // @access  Public
 const resetPassword = asyncHandler(async (req, res) => {
   const { token, password } = req.body;
-  const user = await User.findOne({
+  const user = await UserModel.findOne({
     resetPasswordToken: token,
     resetPasswordExpire: { $gt: Date.now() },
   });
@@ -183,7 +183,7 @@ const resetPassword = asyncHandler(async (req, res) => {
 // @access  Private
 const changePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
-  const user = await User.findById(req.user._id).select("+password");
+  const user = await UserModel.findById(req.user._id).select("+password");
 
   if (!(await user.comparePassword(currentPassword))) {
     return apiResponse.error(res, 400, "Current password is incorrect.");
@@ -198,7 +198,10 @@ const changePassword = asyncHandler(async (req, res) => {
 // @route   GET /api/auth/me
 // @access  Private
 const getMe = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user._id).populate("department", "name");
+  const user = await UserModel.findById(req.user._id).populate(
+    "department",
+    "name",
+  );
   apiResponse.success(res, 200, "User profile fetched.", user);
 });
 

@@ -3,19 +3,19 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { apiResponse } from "../utils/apiResponse.js";
 
 const getDepartments = asyncHandler(async (req, res) => {
-  const departments = await Department.find({ isActive: true })
+  const departments = await departmentModel.find({ isActive: true })
     .populate("head", "name email")
     .sort({ name: 1 });
   apiResponse.success(res, 200, "Departments fetched.", departments);
 });
 
 const createDepartment = asyncHandler(async (req, res) => {
-  const dept = await Department.create(req.body);
+  const dept = await departmentModel.create(req.body);
   apiResponse.success(res, 201, "Department created.", dept);
 });
 
 const updateDepartment = asyncHandler(async (req, res) => {
-  const dept = await Department.findByIdAndUpdate(req.params.id, req.body, {
+  const dept = await departmentModel.findByIdAndUpdate(req.params.id, req.body, {
     new: true,
     runValidators: true,
   });
@@ -24,7 +24,7 @@ const updateDepartment = asyncHandler(async (req, res) => {
 });
 
 const deleteDepartment = asyncHandler(async (req, res) => {
-  const dept = await Department.findById(req.params.id);
+  const dept = await departmentModel.findById(req.params.id);
   if (!dept) return apiResponse.error(res, 404, "Department not found.");
   dept.isActive = false;
   await dept.save();

@@ -1,8 +1,8 @@
 import { attendanceModel } from "../models/Attendance.js";
 import { employeeModel } from "../models/Employee.js";
-import {apiResponse} from "../utils/apiResponse.js";
-import {asyncHandler} from "../utils/asyncHandler.js";
-import {generateEmployeeId} from "../utils/generateEmployeeId.js";
+import { apiResponse } from "../utils/apiResponse.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { emitAttendanceUpdate } from "../services/socketService.js";
 
 const getTodayStart = () => {
   const d = new Date();
@@ -14,12 +14,12 @@ const getTodayStart = () => {
 // @route   POST /api/attendance/checkin
 // @access  Private (employee)
 const checkIn = asyncHandler(async (req, res) => {
-  const employee = await Employee.findOne({ user: req.user._id });
+  const employee = await employeeModel.findOne({ user: req.user._id });
   if (!employee)
     return apiResponse.error(res, 404, "Employee record not found.");
 
   const today = getTodayStart();
-  const existing = await Attendance.findOne({
+  const existing = await attendanceModel.findOne({
     employee: employee._id,
     date: today,
   });
@@ -32,11 +32,13 @@ const checkIn = asyncHandler(async (req, res) => {
   let status = "present";
   if (checkInHour >= 10) status = "late"; // Late if after 10 AM
 
-  const attendance = await Attendance.findOneAndUpdate(
-    { employee: employee._id, date: today },
-    { checkIn: now, status },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
-  ).populate("employee", "firstName lastName employeeId");
+  const attendance = await attendanceModel
+    .findOneAndUpdate(
+      { employee: employee._id, date: today },
+      { checkIn: now, status },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    )
+    .populate("employee", "firstName lastName employeeId");
 
   emitAttendanceUpdate({ type: "checkin", attendance });
   apiResponse.success(res, 200, "Checked in successfully.", attendance);
@@ -46,12 +48,12 @@ const checkIn = asyncHandler(async (req, res) => {
 // @route   POST /api/attendance/checkout
 // @access  Private (employee)
 const checkOut = asyncHandler(async (req, res) => {
-  const employee = await Employee.findOne({ user: req.user._id });
+  const employee = await employeeModel.findOne({ user: req.user._id });
   if (!employee)
     return apiResponse.error(res, 404, "Employee record not found.");
 
   const today = getTodayStart();
-  const attendance = await Attendance.findOne({
+  const attendance = await attendanceModel.findOne({
     employee: employee._id,
     date: today,
   });
@@ -84,7 +86,7 @@ const getAttendance = asyncHandler(async (req, res) => {
   const query = {};
 
   if (req.user.role === "employee") {
-    const emp = await Employee.findOne({ user: req.user._id });
+    const emp = await employeeModel.findOne({ user: req.user._id });
     if (!emp) return apiResponse.error(res, 404, "Employee not found.");
     query.employee = emp._id;
   } else {
@@ -104,12 +106,13 @@ const getAttendance = asyncHandler(async (req, res) => {
 
   const skip = (parseInt(page) - 1) * parseInt(limit);
   const [records, total] = await Promise.all([
-    Attendance.find(query)
+    attendanceModel
+      .find(query)
       .populate("employee", "firstName lastName employeeId department")
       .skip(skip)
       .limit(parseInt(limit))
       .sort({ date: -1 }),
-    Attendance.countDocuments(query),
+    attendanceModel.countDocuments(query),
   ]);
 
   apiResponse.success(res, 200, "Attendance fetched.", {
@@ -128,7 +131,7 @@ const getAttendanceReport = asyncHandler(async (req, res) => {
   const startDate = new Date(year, month - 1, 1);
   const endDate = new Date(year, month, 1);
 
-  const report = await Attendance.aggregate([
+  const report = await attendanceModel.aggregate([
     { $match: { date: { $gte: startDate, $lt: endDate } } },
     {
       $group: {

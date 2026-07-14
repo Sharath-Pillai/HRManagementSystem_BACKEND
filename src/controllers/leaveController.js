@@ -11,7 +11,7 @@ import { emitNewNotification } from "../services/socketService.js";
 // @access  Private (employee)
 const applyLeave = asyncHandler(async (req, res) => {
   const { leaveType, startDate, endDate, reason } = req.body;
-  const employee = await Employee.findOne({ user: req.user._id });
+  const employee = await employeeModel.findOne({ user: req.user._id });
   if (!employee)
     return apiResponse.error(res, 404, "Employee record not found.");
 
@@ -30,7 +30,7 @@ const applyLeave = asyncHandler(async (req, res) => {
   }
 
   // Check overlapping leaves
-  const overlap = await Leave.findOne({
+  const overlap = await leaveModel.findOne({
     employee: employee._id,
     status: { $ne: "rejected" },
     $or: [
@@ -45,7 +45,7 @@ const applyLeave = asyncHandler(async (req, res) => {
       "You have an overlapping leave request.",
     );
 
-  const leave = await Leave.create({
+  const leave = await leaveModel.create({
     employee: employee._id,
     leaveType,
     startDate,
@@ -64,7 +64,7 @@ const getLeaves = asyncHandler(async (req, res) => {
   const query = {};
 
   if (req.user.role === "employee") {
-    const emp = await Employee.findOne({ user: req.user._id });
+    const emp = await employeeModel.findOne({ user: req.user._id });
     if (!emp) return apiResponse.error(res, 404, "Employee not found.");
     query.employee = emp._id;
   }
@@ -74,13 +74,13 @@ const getLeaves = asyncHandler(async (req, res) => {
 
   const skip = (parseInt(page) - 1) * parseInt(limit);
   const [leaves, total] = await Promise.all([
-    Leave.find(query)
+    leaveModel.find(query)
       .populate("employee", "firstName lastName employeeId department")
       .populate("approvedBy", "name")
       .skip(skip)
       .limit(parseInt(limit))
       .sort({ createdAt: -1 }),
-    Leave.countDocuments(query),
+    leaveModel.countDocuments(query),
   ]);
 
   apiResponse.success(res, 200, "Leaves fetched.", {
@@ -93,7 +93,7 @@ const getLeaves = asyncHandler(async (req, res) => {
 // @route   PUT /api/leaves/approve/:id
 // @access  Private (hr, manager)
 const approveLeave = asyncHandler(async (req, res) => {
-  const leave = await Leave.findById(req.params.id).populate("employee");
+  const leave = await leaveModel.findById(req.params.id).populate("employee");
   if (!leave) return apiResponse.error(res, 404, "Leave not found.");
   if (leave.status !== "pending")
     return apiResponse.error(res, 400, "Leave is not pending.");
@@ -104,7 +104,7 @@ const approveLeave = asyncHandler(async (req, res) => {
   await leave.save();
 
   // Deduct leave balance
-  const employee = await Employee.findById(leave.employee._id);
+  const employee = await employeeModel.findById(leave.employee._id);
   if (employee && employee.leaveBalance[leave.leaveType] !== undefined) {
     employee.leaveBalance[leave.leaveType] = Math.max(
       0,
@@ -114,7 +114,7 @@ const approveLeave = asyncHandler(async (req, res) => {
   }
 
   // Create notification
-  const notification = await Notification.create({
+  const notification = await notificationModel.create({
     user: employee.user,
     title: "Leave Approved ✅",
     message: `Your ${leave.leaveType} leave from ${leave.startDate.toDateString()} to ${leave.endDate.toDateString()} has been approved.`,
@@ -146,7 +146,7 @@ const approveLeave = asyncHandler(async (req, res) => {
 // @access  Private (hr, manager)
 const rejectLeave = asyncHandler(async (req, res) => {
   const { rejectionReason } = req.body;
-  const leave = await Leave.findById(req.params.id).populate("employee");
+  const leave = await leaveModel.findById(req.params.id).populate("employee");
   if (!leave) return apiResponse.error(res, 404, "Leave not found.");
   if (leave.status !== "pending")
     return apiResponse.error(res, 400, "Leave is not pending.");
@@ -156,8 +156,8 @@ const rejectLeave = asyncHandler(async (req, res) => {
   leave.rejectionReason = rejectionReason;
   await leave.save();
 
-  const employee = await Employee.findById(leave.employee._id);
-  const notification = await Notification.create({
+  const employee = await employeeModel.findById(leave.employee._id);
+  const notification = await notificationModel.create({
     user: employee.user,
     title: "Leave Rejected ❌",
     message: `Your ${leave.leaveType} leave request has been rejected. Reason: ${rejectionReason || "N/A"}`,

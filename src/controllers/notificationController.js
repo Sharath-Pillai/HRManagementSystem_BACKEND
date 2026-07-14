@@ -7,12 +7,12 @@ const getNotifications = asyncHandler(async (req, res) => {
   const skip = (parseInt(page) - 1) * parseInt(limit);
 
   const [notifications, total, unreadCount] = await Promise.all([
-    Notification.find({ user: req.user._id })
+    notificationModel.find({ user: req.user._id })
       .skip(skip)
       .limit(parseInt(limit))
       .sort({ createdAt: -1 }),
-    Notification.countDocuments({ user: req.user._id }),
-    Notification.countDocuments({ user: req.user._id, isRead: false }),
+    notificationModel.countDocuments({ user: req.user._id }),
+    notificationModel.countDocuments({ user: req.user._id, isRead: false }),
   ]);
 
   apiResponse.success(res, 200, "Notifications fetched.", {
@@ -23,12 +23,12 @@ const getNotifications = asyncHandler(async (req, res) => {
 });
 
 const markAsRead = asyncHandler(async (req, res) => {
-  await Notification.findByIdAndUpdate(req.params.id, { isRead: true });
+  await notificationModel.findByIdAndUpdate(req.params.id, { isRead: true });
   apiResponse.success(res, 200, "Notification marked as read.");
 });
 
 const markAllAsRead = asyncHandler(async (req, res) => {
-  await Notification.updateMany(
+  await notificationModel.updateMany(
     { user: req.user._id, isRead: false },
     { isRead: true },
   );
@@ -36,7 +36,7 @@ const markAllAsRead = asyncHandler(async (req, res) => {
 });
 
 const deleteNotification = asyncHandler(async (req, res) => {
-  await Notification.findByIdAndDelete(req.params.id);
+  await notificationModel.findByIdAndDelete(req.params.id);
   apiResponse.success(res, 200, "Notification deleted.");
 });
 

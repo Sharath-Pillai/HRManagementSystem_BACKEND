@@ -12,11 +12,11 @@ import { emitNewNotification } from "../services/socketService.js";
 const generatePayroll = asyncHandler(async (req, res) => {
   const { employeeId, month, year, bonus = 0, deductions = {} } = req.body;
 
-  const employee = await Employee.findById(employeeId);
+  const employee = await employeeModel.findById(employeeId);
   if (!employee) return apiResponse.error(res, 404, "Employee not found.");
 
   // Check if payroll already exists
-  const existing = await Payroll.findOne({ employee: employeeId, month, year });
+  const existing = await payrollModel.findOne({ employee: employeeId, month, year });
   if (existing)
     return apiResponse.error(
       res,
@@ -35,7 +35,7 @@ const generatePayroll = asyncHandler(async (req, res) => {
     },
   });
 
-  const payroll = await Payroll.create({
+  const payroll = await payrollModel.create({
     employee: employeeId,
     month,
     year,
@@ -47,7 +47,7 @@ const generatePayroll = asyncHandler(async (req, res) => {
   });
 
   // Notify employee
-  const notification = await Notification.create({
+  const notification = await notificationModel.create({
     user: employee.user,
     title: "💰 Salary Credited",
     message: `Your salary of ₹${computed.netSalary.toLocaleString()} for ${month}/${year} has been processed.`,
@@ -66,7 +66,7 @@ const getPayrolls = asyncHandler(async (req, res) => {
   const query = {};
 
   if (req.user.role === "employee") {
-    const emp = await Employee.findOne({ user: req.user._id });
+    const emp = await employeeModel.findOne({ user: req.user._id });
     if (!emp) return apiResponse.error(res, 404, "Employee not found.");
     query.employee = emp._id;
   } else {
@@ -78,13 +78,13 @@ const getPayrolls = asyncHandler(async (req, res) => {
 
   const skip = (parseInt(page) - 1) * parseInt(limit);
   const [payrolls, total] = await Promise.all([
-    Payroll.find(query)
+    payrollModel.find(query)
       .populate("employee", "firstName lastName employeeId department")
       .populate("generatedBy", "name")
       .skip(skip)
       .limit(parseInt(limit))
       .sort({ year: -1, month: -1 }),
-    Payroll.countDocuments(query),
+    payrollModel.countDocuments(query),
   ]);
 
   apiResponse.success(res, 200, "Payrolls fetched.", {
@@ -97,7 +97,7 @@ const getPayrolls = asyncHandler(async (req, res) => {
 // @route   GET /api/payroll/:id
 // @access  Private
 const getPayroll = asyncHandler(async (req, res) => {
-  const payroll = await Payroll.findById(req.params.id)
+  const payroll = await payrollModel.findById(req.params.id)
     .populate(
       "employee",
       "firstName lastName employeeId department designation",
@@ -107,7 +107,7 @@ const getPayroll = asyncHandler(async (req, res) => {
 
   // Employees can only see their own
   if (req.user.role === "employee") {
-    const emp = await Employee.findOne({ user: req.user._id });
+    const emp = await employeeModel.findOne({ user: req.user._id });
     if (!emp || payroll.employee._id.toString() !== emp._id.toString()) {
       return apiResponse.error(res, 403, "Access denied.");
     }
